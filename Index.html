@@ -45,7 +45,7 @@ input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);b
 textarea{min-height:110px;line-height:1.5;resize:vertical}input[type=checkbox]{width:auto}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:130px}.row>.n{flex:none}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;color:#34456b}.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}th{background:var(--pale);color:var(--navy);font-size:12px}td.n{text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%}table.stt tr.g td{background:#dfe8fb;font-weight:700;color:var(--navy)}table.stt tr.h td{font-style:italic;font-weight:700}table.stt tr.b td{font-weight:700}table.stt td.no{text-align:center;white-space:nowrap;width:44px}th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}th{background:var(--pale);color:var(--navy);font-size:12px}td.n{text-align:right;white-space:nowrap}
 .wrap{overflow-x:auto}.msg{margin-top:8px;font-weight:600;color:var(--warn)}.msg.g{color:var(--ok)}.mut{color:var(--mut);font-size:12px}
 .chart{width:100%;height:auto;display:block}.chart .grid{stroke:#e6edfa}.chart .ax{font-size:11px;fill:#6b7a99}.chart .hi{fill:#eef3ff}.chart .pc{font-size:11px;font-weight:700}
 .legend{display:flex;gap:16px;font-size:12px;color:var(--mut);margin:6px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -172,6 +172,28 @@ h('II','Kết quả cập nhật Thông tin thị trường lao động');h('1',
 r('a','Số doanh nghiệp truy cập đăng ký nhu cầu tuyển dụng trên website.','Lượt Doanh nghiệp','d1a');r('b','Số lao động truy cập đăng ký thông tin tìm kiếm việc làm trên website.','Lượt người','d1b');r('c','Số tin tức được đăng tải của Trung tâm trên website','Tin','d1c');
 h('2','Cập nhật thông tin thị trường qua fanpage của Trung tâm:');
 r('a','Số người tiếp cận trên trang fanpage “Sàn GDVL”.','Lượt người','d2a');r('','','Lượt tương tác','d2t');r('b','Số tin được Trung tâm đăng tải trên các trang fanpage.','Tin','d2b');
+
+/* ---- cây STT theo mẫu báo cáo (A, I, 1, a…) dùng cho các bảng tổng hợp ----
+   keys: danh sách mã cần hiện (bỏ trống = tất cả). Nếu dòng cha bị lọc bỏ, dòng con mượn STT + tên của dòng cha. */
+function mrTree(keys){const want=keys?new Set(keys):null,out=[],stack=[];let par=null,parOut=false;
+ const lv=no=>no===''?3:/^[IVX]+$/.test(no)?1:2;
+ MR.forEach(m=>{
+  if(m[0]==='g'){stack.length=0;stack.push({row:{t:'g',no:m[1],l:m[2]},lv:0});par=null;return}
+  if(m[0]==='h'){const L=lv(m[1]);while(stack.length&&stack[stack.length-1].lv>=L)stack.pop();stack.push({row:{t:'h',no:m[1],l:m[2]},lv:L});return}
+  if(m[0]!=='r')return;const[,no,l,u,k,o]=m;
+  if(no!==''){while(stack.length&&stack[stack.length-1].lv>=3)stack.pop()}
+  const isPar=no!==''||l!=='';if(isPar){par={no,l};parOut=false}
+  if(want&&!want.has(k))return;
+  stack.forEach(x=>{if(!x.done){out.push(x.row);x.done=1}});
+  let row={t:'r',no,l,u,k,b:o&&o.b};
+  if(!isPar&&par&&!parOut)row=Object.assign(row,{no:par.no,l:par.l});
+  if(isPar)parOut=true;else if(par&&!parOut)parOut=true;
+  out.push(row)});
+ return out}
+/* dựng các dòng <tr> bảng theo cây STT; cells(k) trả về chuỗi <td> các cột số liệu, n = tổng số cột */
+function mrRows(keys,cells,n){return mrTree(keys).map(r=>r.t==='g'?`<tr class="g"><td class="no">${esc(r.no)}</td><td colspan="${n-1}">${esc(r.l)}</td></tr>`:r.t==='h'?`<tr class="h"><td class="no">${esc(r.no)}</td><td colspan="${n-1}">${esc(r.l)}</td></tr>`:`<tr class="${r.b?'b':''}"><td class="no">${esc(r.no)}</td><td>${esc(r.l)}</td><td>${esc(r.u)}</td>${cells(r.k)}</tr>`).join('')}
+/* mảng dòng cho Excel: [STT, Chỉ tiêu, ĐVT, ...cells(k)] */
+function mrAoa(keys,cells,n){return mrTree(keys).map(r=>r.t==='r'?[r.no,r.l,r.u,...cells(r.k)]:[r.no,r.l,...Array(n-2).fill('')])}
 
 /* ---- dòng bảng báo cáo tuần (đúng từng trường của mẫu báo cáo tuần) ---- */
 const WR=[['g','A','Tổ chức phiên GDVL'],
@@ -469,7 +491,7 @@ function vTQ(){
  <div class="legend"><span><i style="background:#f59e0b"></i>Kế hoạch</span><span><i style="background:#1d4ed8"></i>Thực tế</span></div>${barSvg(mo.map(x=>x.l),[{n:'Kế hoạch',v:mo.map(x=>x.p),c:'#f59e0b'},{n:'Thực tế',v:mo.map(x=>x.a),c:'#1d4ed8'}],cm-1,'',mo.map(x=>x.pc),560)}</div>
  <div class="card"><h3>Cơ cấu tư vấn theo loại <small>lũy kế năm</small></h3>${tv.length?hbars(tv):'<p class="mut">Chưa có số liệu chia theo loại tư vấn.</p>'}</div></div>
  <div class="grid g2"><div class="card"><h3>Phễu kết nối việc làm <small>tại phiên GDVL, lũy kế</small></h3>${hbars(fn)}<p class="mut">Tỷ lệ giới thiệu PV / đăng ký: <b>${(p=>p==null?'–':fmtP(p)+'%')(pct(L('a6'),L('a5')))}</b> · sơ tuyển / PV: <b>${(p=>p==null?'–':fmtP(p)+'%')(pct(L('a7'),L('a6')))}</b> · nhận việc / PV: <b>${(p=>p==null?'–':fmtP(p)+'%')(pct(L('a8'),L('a6')))}</b></p></div>
- <div class="card"><h3>So sánh Cơ sở 1 – Cơ sở 2 <small>lũy kế năm</small></h3><div class="wrap"><table><tr><th>Chỉ tiêu</th><th>Cơ sở 1</th><th>Cơ sở 2</th></tr>${sites.map(([k,a,b])=>`<tr><td>${esc(LAB[k].l)}</td><td class="n">${fmt(a)}</td><td class="n">${fmt(b)}</td></tr>`).join('')}</table></div></div></div>
+ <div class="card"><h3>So sánh Cơ sở 1 – Cơ sở 2 <small>lũy kế năm</small></h3><div class="wrap"><table class="stt"><tr><th>STT</th><th>Chỉ tiêu</th><th>Đơn vị tính</th><th>Cơ sở 1</th><th>Cơ sở 2</th></tr>${mrRows(sites.map(x=>x[0]),k=>{const[,a,b]=sites.find(x=>x[0]===k);return`<td class="n">${fmt(a)}</td><td class="n">${fmt(b)}</td>`},5)}</table></div></div></div>
  <div class="card"><h3>Tiến độ so với kế hoạch năm ${y}</h3>${ALLK.filter(m=>tgt(m.k)).map(m=>{const p=pct(L(m.k),tgt(m.k));return`<div class="hb"><span class="nm">${esc(m.l)}</span><div class="t"><i style="width:${Math.min(100,p)}%;background:${p>=100?'#16a34a':p>=70?'#1d4ed8':'#f97316'}"></i></div><b>${fmtP(p)}%</b></div>`}).join('')||'<p class="mut">Quản trị viên nhập chỉ tiêu năm tại “Chỉ tiêu kế hoạch năm”.</p>'}</div>`}
 const setWk=v=>{wkKey=v;vTQ()},setMo=v=>{moKey=v;vTQ()};
 /* ---- MODULE NHIỀU NĂM: xem lại năm cũ, năm hiện hành, kế hoạch các năm sau ---- */
@@ -486,14 +508,14 @@ function vNA(){
  const growth=yrs.map((y,i)=>{const a=s1[i].a,b=i?s1[i-1].a:null;return i&&a!=null&&b?`${a>=b?'+':'−'}${fmtP(Math.abs(a-b)/b*100)}%`:'–'});
  $('main').innerHTML=`<p class="pt">So sánh nhiều năm</p><p class="sub">Năm báo cáo tính từ 08/12 năm trước đến 07/12 · ${SN[SITE]} · năm cũ và năm hiện hành lấy theo số liệu thực tế; năm sau lấy theo kế hoạch đã nhập (loại “Kế hoạch đợt tới”) hoặc chỉ tiêu năm.</p>
  <div class="card"><div class="row"><div class="n" style="min-width:110px"><label class="f">Từ năm</label><input type="number" value="${my.from}" onchange="my.from=+this.value;vNA()"></div><div class="n" style="min-width:110px"><label class="f">Đến năm</label><input type="number" value="${my.to}" onchange="my.to=+this.value;vNA()"></div><div class="n"><button class="btn sec" onclick="my.from=null;vNA()">Mặc định (cũ → +2 năm)</button></div></div></div>
- <div class="card"><h3>Bảng chỉ tiêu theo năm <small>thực tế / kế hoạch</small></h3><div class="wrap"><table><tr><th>Chỉ tiêu</th>${yrs.map((y,i)=>`<th style="${y===cy?'background:#ffe9d1;color:#9a4a00':y>cy?'background:#e1f5ee;color:#0b6b52':''}">${y}<br><small>${tag(y)}</small></th>`).join('')}</tr>${MYK.map(k=>`<tr><td>${esc(LAB[k].l)} <span class="mut">(${esc(LAB[k].u)})</span></td>${ser(k).map(c=>`<td class="n">${c.y>cy?(c.p!=null?`<i style="color:#b45309">${fmt(c.p)}</i>`:'–'):fmt(c.a)+(c.p?`<br><span class="mut">KH ${fmt(c.p)}</span>`:'')}</td>`).join('')}</tr>`).join('')}</table></div><p class="mut">Chữ nghiêng màu cam là số kế hoạch của các năm sau.</p></div>
+ <div class="card"><h3>Bảng chỉ tiêu theo năm <small>thực tế / kế hoạch</small></h3><div class="wrap"><table class="stt"><tr><th>STT</th><th>Chỉ tiêu</th><th>Đơn vị tính</th>${yrs.map((y,i)=>`<th style="${y===cy?'background:#ffe9d1;color:#9a4a00':y>cy?'background:#e1f5ee;color:#0b6b52':''}">${y}<br><small>${tag(y)}</small></th>`).join('')}</tr>${mrRows(MYK,k=>ser(k).map(c=>`<td class="n">${c.y>cy?(c.p!=null?`<i style="color:#b45309">${fmt(c.p)}</i>`:'–'):fmt(c.a)+(c.p?`<br><span class="mut">KH ${fmt(c.p)}</span>`:'')}</td>`).join(''),3+yrs.length)}</table></div><p class="mut">Chữ nghiêng màu cam là số kế hoạch của các năm sau.</p></div>
  <div class="card"><div class="row"><div><h3>Xu hướng theo năm</h3></div><div class="n">${metSel('my1',my.k1,'setMy1')}</div></div>
  <div class="legend"><span><i style="background:#1d4ed8"></i>Thực tế</span><span><i style="background:#f59e0b"></i>Kế hoạch</span></div>${barSvg(yrs.map(String),[{n:'Thực tế',v:s1.map(c=>c.a),c:'#1d4ed8'},{n:'Kế hoạch',v:s1.map(c=>c.p),c:'#f59e0b'}],yrs.indexOf(cy),'',s1.map(c=>c.a!=null&&c.p?c.a/c.p*100:null))}
  <div class="wrap"><table><tr><th>Năm</th>${yrs.map(y=>`<th>${y}</th>`).join('')}</tr><tr><td>Tăng/giảm so với năm trước (thực tế)</td>${growth.map(g=>`<td class="n">${g}</td>`).join('')}</tr></table></div></div>
  <div class="card"><div class="row"><div><h3>So sánh từng tháng giữa các năm <small>tối đa 4 năm gần nhất đến năm hiện hành</small></h3></div><div class="n">${metSel('my2',my.k2,'setMy2')}</div></div>
  <div class="legend">${past.map((y,i)=>`<span><i style="background:${PAL[i]}"></i>Năm ${y}</span>`).join('')}</div>${barSvg([...Array(12)].map((_,i)=>'T'+(i+1)),past.map((y,i)=>({n:'Năm '+y,v:months(my.k2,y).map(m=>m.a),c:PAL[i]})),null,'',null,900)}</div>`}
 const setMy1=v=>{my.k1=v;vNA()},setMy2=v=>{my.k2=v;vNA()};
-async function exportMY(){const yrs=myYears(),cy=fy(TODAY),rows=[['Chỉ tiêu','Đơn vị',...yrs.flatMap(y=>[y+' – thực tế',y+' – kế hoạch'])],...MYK.map(k=>[LAB[k].l,LAB[k].u,...yrs.flatMap(y=>{const c=myVal(k,y);return[c.a==null?'':c.a,c.p==null?'':c.p]})])];
+async function exportMY(){const yrs=myYears(),cy=fy(TODAY),rows=[['STT','Chỉ tiêu','Đơn vị tính',...yrs.flatMap(y=>[y+' – thực tế',y+' – kế hoạch'])],...mrAoa(MYK,k=>yrs.flatMap(y=>{const c=myVal(k,y);return[c.a==null?'':c.a,c.p==null?'':c.p]}),3+2*yrs.length)];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Nhieu_nam');await saveFile(`So_sanh_nhieu_nam_${TODAY}.xlsx`,new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})]))}
 /* ---- sao lưu / khôi phục toàn bộ dữ liệu ra tệp .json ---- */
 async function bkExport(){try{const o={ver:1,ts:Date.now()};for(const c of['entries','settings','reports'])o[c]=await S.all(c);await saveFile(`Sao_luu_du_lieu_${TODAY}.json`,new Blob([JSON.stringify(o)],{type:'application/json'}));logA('Sao lưu dữ liệu');toast('Đã tạo tệp sao lưu.')}catch(e){toast('Sao lưu thất bại: '+e.message,1)}}
@@ -521,11 +543,11 @@ let ttS={type:'thang',y:fy(TODAY),k:Math.max(1,periodOf(TODAY)[1]-1)};
 function vInfo(){$('main').innerHTML='<div id="rp"></div>';vRep('ttl',true)}
 /* ---- xuất dữ liệu biểu đồ dashboard ---- */
 async function exportDash(){TY=fy(dEnd);
- const y=fy(dEnd),L=k=>Vs(k,ys(y),dEnd);const wb=XLSX.utils.book_new(),ap=(n,a)=>{const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=[{wch:58},...a[0].slice(1).map(()=>({wch:18}))];XLSX.utils.book_append_sheet(wb,w,n)};
- ap('KPI lũy kế',[['Chỉ tiêu','Lũy kế','Kế hoạch năm','% đạt'],...ALLK.map(m=>[m.l,L(m.k),tgt(m.k)||'',tgt(m.k)?Math.round(pct(L(m.k),tgt(m.k))*100)/100:''])]);
+ const y=fy(dEnd),L=k=>Vs(k,ys(y),dEnd);const wb=XLSX.utils.book_new(),ap=(n,a)=>{const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=a[0][0]==='STT'?[{wch:6},{wch:58},{wch:14},...a[0].slice(3).map(()=>({wch:18}))]:[{wch:58},...a[0].slice(1).map(()=>({wch:18}))];XLSX.utils.book_append_sheet(wb,w,n)};
+ ap('KPI lũy kế',[['STT','Chỉ tiêu','Đơn vị tính','Lũy kế','Kế hoạch năm','% đạt'],...mrAoa(null,k=>[L(k),tgt(k)||'',tgt(k)?Math.round(pct(L(k),tgt(k))*100)/100:''],6)]);
  ap('Theo tuần',[['Tuần kết thúc','Chỉ tiêu: '+LAB[wkKey].l,'Kế hoạch','% đạt'],...weeks(wkKey).map(x=>[x.l,x.a,x.p??'',x.pc==null?'':Math.round(x.pc)])]);
  ap('Theo tháng',[['Tháng','Chỉ tiêu: '+LAB[moKey].l,'Kế hoạch','% đạt'],...months(moKey,y).map(x=>[x.l,x.a,x.p??'',x.pc==null?'':Math.round(x.pc)])]);
- ap('Cơ sở 1 - Cơ sở 2',[['Chỉ tiêu','Cơ sở 1','Cơ sở 2','Tổng'],...ALLK.map(m=>[m.l,V(m.k,ys(y),dEnd,{site:'CS1'}),V(m.k,ys(y),dEnd,{site:'CS2'}),V(m.k,ys(y),dEnd)])]);
+ ap('Cơ sở 1 - Cơ sở 2',[['STT','Chỉ tiêu','Đơn vị tính','Cơ sở 1','Cơ sở 2','Tổng'],...mrAoa(null,k=>[V(k,ys(y),dEnd,{site:'CS1'}),V(k,ys(y),dEnd,{site:'CS2'}),V(k,ys(y),dEnd)],6)]);
  ap('Cung - cầu',[['Nội dung','Giá trị'],['Đơn vị tham gia tuyển dụng',L('c1')],['Vị trí việc làm',L('c2')],['Chỉ tiêu tuyển dụng',L('c3')],['Đăng ký tìm việc (phiên + Sàn)',L('a5')+L('b3')],['Giới thiệu phỏng vấn / việc làm',L('a6')+L('b4')],['Đạt sơ tuyển',L('a7')],['Có việc làm',L('a8')+L('b5')]]);
  await saveFile(`Dashboard_${dEnd}.xlsx`,new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})]))}
 async function saveFile(name,blob){
@@ -723,10 +745,10 @@ async function exPdf(){
 /* ---- QUẢN TRỊ: chỉ tiêu, tài khoản, đơn vị, nhật ký ---- */
 let kh={y:fy(TODAY)};
 function vKH(){
- const gr={};ALLK.forEach(m=>(gr[m.g]=gr[m.g]||[]).push(m));const Y=kh.y,k1='y'+(Y%100),k2='y'+((Y+1)%100);
+ const Y=kh.y,k1='y'+(Y%100),k2='y'+((Y+1)%100);
  $('main').innerHTML=`<p class="pt">Chỉ tiêu kế hoạch năm</p><p class="sub">Chỉ tiêu được lưu riêng cho từng năm (năm báo cáo từ 08/12 năm trước đến 07/12). Chọn năm bắt đầu, nhập chỉ tiêu cho năm đó và năm kế tiếp. Dùng để tính % hoàn thành trên dashboard, trong nhận xét báo cáo, cột kế hoạch năm sau và mục So sánh nhiều năm. Có thể để trống chỉ tiêu không giao. (Năm 2026 tính tách riêng hai cơ sở, từ năm 2027 tính chung: nhập tổng hai cơ sở.)</p>
  <div class="card"><div class="row">${nlYs(Y,'kh.y=+this.value;vKH()','Năm kế hoạch (cột thứ nhất)')}<div class="n"><p class="mut" style="margin:22px 0 0">Cột thứ hai là năm ${Y+1}. Hãy bấm “Lưu chỉ tiêu” trước khi đổi năm.</p></div></div></div>
- <div class="card"><div class="wrap"><table><tr><th>Chỉ tiêu</th><th>Đơn vị</th><th>Kế hoạch năm ${Y}<br><small>${dv(ys(Y))} – ${dv(ye(Y))}${Y===fy(TODAY)?' · năm hiện hành':Y<fy(TODAY)?' · năm cũ':''}</small></th><th>Kế hoạch năm ${Y+1}<br><small>${dv(ys(Y+1))} – ${dv(ye(Y+1))}${Y+1===fy(TODAY)?' · năm hiện hành':''}</small></th></tr>${Object.keys(gr).map(g=>`<tr class="g"><td colspan="4"><b>${GN[g]}</b></td></tr>`+gr[g].map(m=>`<tr><td>${esc(m.l)}</td><td>${esc(m.u)}</td><td><input type="number" min="0" id="ya_${m.k}" value="${T[m.k]&&T[m.k][k1]||''}"></td><td><input type="number" min="0" id="yb_${m.k}" value="${T[m.k]&&T[m.k][k2]||''}"></td></tr>`).join('')).join('')}</table></div><br><button class="btn" onclick="saveKH()">Lưu chỉ tiêu năm ${Y} và ${Y+1}</button> <span class="msg" id="xm"></span></div>`}
+ <div class="card"><div class="wrap"><table class="stt"><tr><th>STT</th><th>Chỉ tiêu</th><th>Đơn vị tính</th><th>Kế hoạch năm ${Y}<br><small>${dv(ys(Y))} – ${dv(ye(Y))}${Y===fy(TODAY)?' · năm hiện hành':Y<fy(TODAY)?' · năm cũ':''}</small></th><th>Kế hoạch năm ${Y+1}<br><small>${dv(ys(Y+1))} – ${dv(ye(Y+1))}${Y+1===fy(TODAY)?' · năm hiện hành':''}</small></th></tr>${mrRows(null,k=>`<td><input type="number" min="0" id="ya_${k}" value="${T[k]&&T[k][k1]||''}" title="${esc(LAB[k].l)}"></td><td><input type="number" min="0" id="yb_${k}" value="${T[k]&&T[k][k2]||''}" title="${esc(LAB[k].l)}"></td>`,5)}</table></div><br><button class="btn" onclick="saveKH()">Lưu chỉ tiêu năm ${Y} và ${Y+1}</button> <span class="msg" id="xm"></span></div>`}
 async function saveKH(){const Y=kh.y,k1='y'+(Y%100),k2='y'+((Y+1)%100),t=JSON.parse(JSON.stringify(T));
  ALLK.forEach(m=>{const a=$('ya_'+m.k).value,b=$('yb_'+m.k).value;t[m.k]=t[m.k]||{};if(a!=='')t[m.k][k1]=a;else delete t[m.k][k1];if(b!=='')t[m.k][k2]=b;else delete t[m.k][k2];if(!Object.keys(t[m.k]).length)delete t[m.k]});
  try{await S.set('settings','targets',{t});T=t;logA('Cập nhật chỉ tiêu năm',Y+' và '+(Y+1));toast(`Đã lưu chỉ tiêu năm ${Y} và ${Y+1}.`)}catch(e){toast('Lưu thất bại: '+(e.message||e.code),1)}}
