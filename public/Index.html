@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side{background:#fff;border-right:1px solid var(--line);padding:14px 12px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
 .side .me{background:var(--pale);border-radius:10px;padding:10px 12px;margin-bottom:12px}.me b{display:block;color:var(--navy)}.me small{color:var(--mut)}
 .side label{font-size:11px;color:var(--mut);font-weight:600;display:block;margin:8px 0 3px}
-.side h6{margin:16px 6px 4px;font-size:11px;letter-spacing:.8px;color:#7a8aa8;font-weight:700}
+.side h6{margin:16px 6px 4px;font-size:12px;letter-spacing:.8px;color:#c2410c;font-weight:800;text-transform:uppercase}
 .side a{display:block;padding:8px 10px;border-radius:8px;color:#34456b;cursor:pointer;text-decoration:none;border-left:3px solid transparent;margin:1px 0}
 .side a:hover{background:#f1f5fd}.side a.on{background:var(--pale);color:var(--blue);font-weight:700;border-left-color:var(--blue)}
 .side .out{margin-top:16px;width:100%}
@@ -224,7 +224,7 @@ function sec(h,k,o){return Object.assign({h,k},o||{})}
 function buildPeriodic(rp){
  const type=rp.type,Y=rp.y,K=rp.k;let from,to,pf,pt,Y2=Y;
  if(type==='dx'){from=rp.from;to=rp.to;Y2=fy(to);[pf,pt]=nextPeriod('dx',Y2,K,to,days(from,to))}
- else{[from,to]=period(type,Y,K);[pf,pt]=nextPeriod(type,Y,K,to,days(from,to))}
+ else{[from,to]=period(type,Y,K);[pf,pt]=nextPeriod(type,Y,K,to,days(from,to));if(rp.cf&&rp.ct&&rp.cf<=rp.ct){from=rp.cf;to=rp.ct}}
  TY=Y2;const len=days(from,to),nm=names(type,Y2,K),mode=rp.mode||'auto',Ys=ys(Y2),Ye=ye(Y2);
  const lkTo=to>Ye?Ye:to,dEl=Math.max(1,days(Ys,lkTo)),dRem=lkTo<Ye?days(addDays(lkTo,1),Ye):0;
  /* Báo cáo năm dự ước (nộp 06/11): số thực tế đến 05/11, dự ước từ 06/11 đến 07/12 */
@@ -244,26 +244,27 @@ function buildPeriodic(rp){
  const mth=type==='thang'?K:0;
  const ttl={thang:`BÁO CÁO TÌNH HÌNH THỰC HIỆN NHIỆM VỤ\nTHÁNG ${K}, KẾ HOẠCH THÁNG ${K%12+1}, LŨY KẾ NĂM ${Y2}`,quy:`BÁO CÁO TÌNH HÌNH THỰC HIỆN NHIỆM VỤ\nQUÝ ${K}, KẾ HOẠCH QUÝ ${K%4+1}, LŨY KẾ NĂM ${Y2}`,s6:`BÁO CÁO TÌNH HÌNH THỰC HIỆN NHIỆM VỤ\n6 THÁNG ĐẦU NĂM, KẾ HOẠCH 6 THÁNG CUỐI NĂM ${Y2}`,s9:`BÁO CÁO TÌNH HÌNH THỰC HIỆN NHIỆM VỤ\n9 THÁNG ĐẦU NĂM, KẾ HOẠCH QUÝ IV, LŨY KẾ NĂM ${Y2}`,nam:`BÁO CÁO TÌNH HÌNH THỰC HIỆN NHIỆM VỤ\nNĂM ${Y2}${du?' (DỰ ƯỚC)':''}, KẾ HOẠCH NĂM ${Y2+1}`,dx:`BÁO CÁO ${rp.dxTitle?String(rp.dxTitle).toUpperCase():'ĐỘT XUẤT'}\nTÌNH HÌNH THỰC HIỆN NHIỆM VỤ`}[type];
  const sub=du?`(Từ ngày ${dv(from)} đến ngày ${dv(to)}; số liệu thực tế đến ngày ${dv(cutE)}, dự ước từ ngày ${dv(estF)} đến ngày ${dv(to)}; Kế hoạch ${nm[1]})`:`(Từ ngày ${dv(from)} đến ngày ${dv(to)}; Lũy kế từ ngày ${dv(Ys)} đến ngày ${dv(lkTo)}; Kế hoạch ${nm[1]} và ước năm ${Y2})`;
- const lb=['STT','Chỉ tiêu','Đơn vị tính',du?`Kết quả ${nm[0]} (dự ước)\n(Từ ${dv(from)} đến ngày ${dv(to)};\nthực tế đến ${dv(cutE)}, dự ước ${dv(estF)} – ${dv(to)})`:`Kết quả ${nm[0]}\n(Từ ${dv(from)} đến ngày ${dv(to)})`,`Kế hoạch ${nm[1]}\n(Từ ${dv(pf)} - ${dv(pt)})`,`Lũy kế ${nm[2]}\n(Từ ${dv(Ys)} - ${dv(lkTo)})`,`Ước năm ${Y2}\n(Từ ${dv(Ys)} - ${dv(Ye)})`,`Kế hoạch ${Y2+1}`];
+ const lb=['STT','Chỉ tiêu','Đơn vị tính',du?`Kết quả ${nm[0]} (dự ước)`:`Kết quả ${nm[0]}`,`Kế hoạch ${nm[1]}`,`Lũy kế ${nm[2]}`,`Ước năm ${Y2}`,`Kế hoạch ${Y2+1}`];
  const m={kind:'periodic',type,from,to,Y:Y2,K,nm,pf,pt,Ys,lkTo,ttl,sub,lb,rows,numFrom:3,wide:true,ver:du?'du':undefined,
   pre:[sec('I. TÌNH HÌNH THỰC HIỆN NHIỆM VỤ',null,{head:1}),sec('1. Những kết quả đạt được','kq'),sec('2. Tồn tại, hạn chế và những vấn đề cần quan tâm','hc'),sec('3. Nguyên nhân của những tồn tại, hạn chế','nn'),sec('Chỉ tiêu đạt được:',null,{head:1})],
   post:[sec('II. ĐỀ XUẤT, KIẾN NGHỊ','kn')],sign:'periodic'};
  m.auto=autoTexts(m);return m}
 
 function buildWeekly(rp){
- let rf,rt;if(rp.wkTitlePlan){rf=addDays(rp.from,-7);rt=addDays(rp.from,-1)}else{rf=rp.from;rt=addDays(rp.from,6)}
- const pf=addDays(rt,1),pt=addDays(rt,7),mode=rp.mode||'auto';
+ const sp=rp.to&&rp.to>=rp.from?days(rp.from,rp.to):7;
+ let rf,rt;if(rp.wkTitlePlan){rf=addDays(rp.from,-sp);rt=addDays(rp.from,-1)}else{rf=rp.from;rt=addDays(rp.from,sp-1)}
+ const pf=addDays(rt,1),pt=addDays(rt,sp),mode=rp.mode||'auto';
  const rows=[];WR.forEach(m=>{
   if(m[0]==='g')rows.push({t:'g',c:[m[1],m[2]]});
   else if(m[0]==='h')rows.push({t:'h',c:[m[1],m[2],'','','']});
   else if(m[0]==='x')rows.push({t:'x',c:[m[1],m[2],'',TXT(m[4],rf,rt),TXT(m[4],pf,pt,'kh')]});
-  else{const[,no,l,u,k,o]=m;const R=V(k,rf,rt);rows.push({t:'r',k,b:o&&o.b,c:[no,l,u,R,PLAN(k,pf,pt,mode,R/7)]})}});
+  else{const[,no,l,u,k,o]=m;const R=V(k,rf,rt);rows.push({t:'r',k,b:o&&o.b,c:[no,l,u,R,PLAN(k,pf,pt,mode,R/sp)]})}});
  const Y=fy(rt),tf=rp.wkTitlePlan?pf:rf,tt=rp.wkTitlePlan?pt:rt;
  /* tuần ghi theo năm dương lịch của tuần; các tuần cuối năm (từ tuần 49/50) gối đầu sang năm báo cáo kế tiếp (từ 08/12) */
  const WY=+addDays(tf,3).slice(0,4),FY=fy(tt);
  return{kind:'weekly',type:'tuan',from:rf,to:rt,pf,pt,Y,K:rp.n,
   ttl:`BÁO CÁO\nTÌNH HÌNH HOẠT ĐỘNG TUẦN ${rp.n} NĂM ${WY}`,sub:`(Từ ngày ${dv(tf)} đến ngày ${dv(tt)}${FY!==WY?`; số liệu gối đầu, tính vào năm báo cáo ${FY}`:''})`,
-  lb:['TT','Nội dung công việc','Đơn vị tính',`Kết quả thực hiện\n(từ ${dv(rf)} - ${dv(rt)})`,`Kế hoạch tuần tới\n(từ ${dv(pf)} – ${dv(pt)})`],rows,numFrom:3,wide:false,
+  lb:['TT','Nội dung công việc','Đơn vị tính','Kết quả thực hiện','Kế hoạch tuần tới'],rows,numFrom:3,wide:false,
   pre:[sec('I. KẾT QUẢ ĐẠT ĐƯỢC:',null,{head:1})],post:[sec('II. KIẾN NGHỊ, ĐỀ XUẤT (nếu có)','kn')],sign:'weekly',auto:{kn:''}}}
 
 /* ---- Báo cáo Cục Việc làm: mẫu cấu hình được (dòng: STT|Chỉ tiêu|ĐVT|biểu thức; dòng bắt đầu bằng # là tiêu đề nhóm) ---- */
@@ -308,7 +309,7 @@ const CV_T1='Biểu số 1: Nhu cầu tuyển dụng',CV_T2='Biểu số 2: Kế
 const NN_CUC='- Cục Việc làm (Bộ Nội vụ);\n- Sở Nội vụ;          (để báo cáo)\n- Giám đốc TT;\n- Lưu: VT; TT&PTTTLĐ.',NN_CUC_OLD='- Lãnh đạo Trung tâm (b/c);\n- Phòng HC-TH (t/hợp);\n- CBVC-LĐ thuộc phòng (t/hiện);\n- Lưu: TT&PTTTLĐ.';
 const cucIntro=(f,t)=>`Thực hiện Công văn số 1010/CVL-TTQGVDVVL ngày 18 tháng 7 năm 2025 của Cục Việc làm - Bộ Nội vụ về việc cung cấp thông tin về nhu cầu lao động, hoạt động dịch vụ việc làm;\nTrung tâm Dịch vụ việc làm Quảng Trị báo cáo thông tin về nhu cầu lao động, hoạt động dịch vụ việc làm thời gian từ ngày ${dv(f)} đến ngày ${dv(t)}, kết quả cụ thể như sau:\n(Chi tiết tại phụ lục đính kèm)\nTrân trọng./.`;
 function buildCuc(rp){
- const[from,to]=rp.type==='dx'?[rp.from,rp.to]:(period(rp.type,rp.y,rp.k)||[rp.from,rp.to]);const Y=fy(to);
+ let[from,to]=rp.type==='dx'?[rp.from,rp.to]:(period(rp.type,rp.y,rp.k)||[rp.from,rp.to]);if(rp.type!=='dx'&&rp.cf&&rp.ct&&rp.cf<=rp.ct){from=rp.cf;to=rp.ct}const Y=fy(to);
  const rec=E.filter(e=>e.t==='cv'&&e.date>=from&&e.date<=to).sort((a,b)=>a.date.localeCompare(b.date)).pop();
  const v=k=>rec&&rec.v&&rec.v[k]!=null?rec.v[k]:'';
  const[pf,pt]=rec&&rec.pf?[rec.pf,rec.pt]:nextPeriod(rp.type,rp.y,rp.k,to,days(from,to));
@@ -327,14 +328,14 @@ const TTL_ROWS=[['g','','CẦU LAO ĐỘNG (nhu cầu tuyển dụng thu thập 
 ['g','','KẾT NỐI CUNG – CẦU'],['r','1','Số lượt người được giới thiệu phỏng vấn','Lượt người','a6'],['r','2','Số lượt người đạt sơ tuyển','Lượt người','a7'],['r','3','Số người nhận được việc làm sau phỏng vấn','Người','a8'],['r','4','Số người được giới thiệu việc làm tại Sàn','Lượt người','b4'],['r','5','Số người được tuyển dụng do Trung tâm giới thiệu','Lượt người','b5'],
 ['g','','TRUYỀN THÔNG THỊ TRƯỜNG LAO ĐỘNG'],['r','1','Số tin tức đăng tải trên website','Tin','d1c'],['r','2','Số người tiếp cận fanpage','Lượt người','d2a'],['r','3','Lượt tương tác fanpage','Lượt','d2t'],['r','4','Số tin đăng tải trên fanpage','Tin','d2b']];
 function buildTTL(rp){
- const[from,to]=period(rp.type,rp.y,rp.k)||[rp.from,rp.to];const len=days(from,to);let pf,pt,sf,st;
+ let[from,to]=period(rp.type,rp.y,rp.k)||[rp.from,rp.to];if(rp.cf&&rp.ct&&rp.cf<=rp.ct){from=rp.cf;to=rp.ct}const len=days(from,to);let pf,pt,sf,st;
  if(rp.type==='thang'){const[a,b]=rp.k>1?[mStart(rp.y,rp.k-1),mEnd(rp.y,rp.k-1)]:[mStart(rp.y-1,12),mEnd(rp.y-1,12)];pf=a;pt=b;sf=mStart(rp.y-1,rp.k);st=mEnd(rp.y-1,rp.k)}
  else if(rp.type==='quy'){const[a,b]=rp.k>1?[mStart(rp.y,3*rp.k-5),mEnd(rp.y,3*rp.k-3)]:[mStart(rp.y-1,10),mEnd(rp.y-1,12)];pf=a;pt=b;sf=mStart(rp.y-1,3*rp.k-2);st=mEnd(rp.y-1,3*rp.k)}
  else{pf=ys(rp.y-1);pt=ye(rp.y-1);sf=pf;st=pt}
  const lbl={thang:`THÁNG ${rp.k}`,quy:`QUÝ ${rp.k}`,nam:'NĂM'}[rp.type];const Y=rp.type==='nam'?rp.y:fy(to);
  const rows=TTL_ROWS.map(m=>m[0]==='g'?{t:'g',c:[m[1],m[2]]}:{t:'r',k:m[4],c:[m[1],m[2],m[3],V(m[4],from,to),V(m[4],pf,pt),V(m[4],sf,st),V(m[4],ys(Y),to>ye(Y)?ye(Y):to)]});
  return{kind:'ttl',type:rp.type,from,to,Y,K:rp.k,ttl:`TỔNG HỢP THÔNG TIN THỊ TRƯỜNG LAO ĐỘNG\n${lbl} NĂM ${Y}`.replace('NĂM NĂM','NĂM'),sub:`(Từ ngày ${dv(from)} đến ngày ${dv(to)})`,
-  lb:['STT','Chỉ tiêu','Đơn vị tính',`Kỳ báo cáo\n(${dv(from)} – ${dv(to)})`,`Kỳ trước\n(${dv(pf)} – ${dv(pt)})`,`Cùng kỳ năm trước\n(${dv(sf)} – ${dv(st)})`,`Lũy kế năm ${Y}`],rows,numFrom:3,wide:true,
+  lb:['STT','Chỉ tiêu','Đơn vị tính','Kỳ báo cáo','Kỳ trước','Cùng kỳ năm trước',`Lũy kế năm ${Y}`],rows,numFrom:3,wide:true,
   pre:[sec('I. SỐ LIỆU TỔNG HỢP',null,{head:1})],post:[sec('II. NHẬN ĐỊNH, ĐÁNH GIÁ XU HƯỚNG THỊ TRƯỜNG LAO ĐỘNG','kq')],sign:'periodic',auto:{kq:autoTTL(from,to,pf,pt)}}}
 function chg(a,b){return b?`${a>=b?'tăng':'giảm'} ${fmtP(Math.abs(a-b)/b*100)}% so với kỳ trước`:''}
 function autoTTL(f,t,pf,pt){const c=V('c3',f,t),pc=V('c3',pf,pt),d=V('a5',f,t)+V('b3',f,t),pd=V('a5',pf,pt)+V('b3',pf,pt);
@@ -448,7 +449,7 @@ function logout(msg){logA('Đăng xuất');api('logout').catch(()=>0);U=null;TOK
 /* ---- khung giao diện ---- */
 const NAV=[['TỔNG QUAN',[['tq','Bảng điều khiển'],['cc','Cung – cầu lao động'],['tt','Thông tin thị trường lao động'],['na','So sánh nhiều năm']]],
 ['NHẬP LIỆU',[['nl','Nhập liệu theo loại báo cáo','in'],['dl','Dữ liệu đã nhập','in']]],
-['BÁO CÁO',[['bt','Báo cáo tuần','r'],['bp','Báo cáo tháng – quý – 6/9 tháng – năm','r'],['bx','Báo cáo đột xuất / dự ước nhanh','r'],['bc','Báo cáo gửi Cục Việc làm','r']]],
+['XUẤT BÁO CÁO',[['bt','Báo cáo tuần','r'],['bp','Báo cáo tháng – quý – 6/9 tháng – năm','r'],['bx','Báo cáo đột xuất / dự ước nhanh','r'],['bc','Báo cáo gửi Cục Việc làm','r']]],
 ['HỆ THỐNG',[['kh','Chỉ tiêu kế hoạch theo năm','a'],['tk','Tài khoản và phân quyền','a'],['cf','Thông tin đơn vị, mẫu báo cáo Cục','a'],['nk','Nhật ký truy cập','a']]]];
 const PN={};NAV.forEach(([gname,l])=>l.forEach(([id,n])=>PN[id]=[gname,n]));
 const allowed=id=>{const it=NAV.flatMap(x=>x[1]).find(z=>z[0]===id);if(!it||!it[2])return true;return it[2]==='in'?(can('i1')||can('i2')):can(it[2])};
@@ -508,7 +509,6 @@ function vTQ(){
  $('main').innerHTML=`<p class="pt">Tổng quan hoạt động</p><p class="sub">Năm báo cáo ${y} (${dv(ys(y))} – ${dv(ye(y))}) · số liệu lũy kế đến ${dv(dEnd)} · ${SN[SITE]} · dữ liệu thực tế đã nhập</p>
  ${!E.length?'<div class="warn">Chưa có số liệu. Vào mục “Nhập số liệu hằng ngày” hoặc “Dữ liệu đã nhập → Nhập từ Excel” để bắt đầu.</div>':''}
  <div class="grid kpis">${K.map(([k,l],ix)=>{const t=tgt(k),p=t?pct(L(k),t):null;return`<div class="card kpi" style="border-top:4px solid ${PAL[ix%7]}"><div class="l">${l}</div><div class="v">${fmt(L(k))}</div><div class="s">${t?`KH năm ${y}: ${fmt(t)} · đạt <b class="${p>=100?'ok':p>=70?'':'wn'}">${fmtP(p)}%</b>`:'Chưa đặt chỉ tiêu năm'}</div><div class="bar"><i style="width:${Math.min(100,p||0)}%;background:${PAL[ix%7]}"></i></div><div class="s">Tháng ${cm} (${dv(cf)}–${dv(ct)}): <b>${fmt(Vs(k,cf,ct))}</b></div></div>`}).join('')}</div>
- ${schedHTML()}
  <div id="fcBox">${fcHTML()}</div>
  <div class="card"><div class="row"><div><h3>Số liệu theo tuần <small>12 tuần đến ${dv(dEnd)}</small></h3></div><div class="n">${metSel('wk',wkKey,'setWk')}</div></div>
  <div class="legend"><span><i style="background:#f59e0b"></i>Kế hoạch</span><span><i style="background:#1d4ed8"></i>Thực tế</span><span>Chỉ hiện kế hoạch khi đã nhập số liệu “Kế hoạch / dự kiến”</span></div>${barSvg(wk.map(x=>x.l),[{n:'Kế hoạch',v:wk.map(x=>x.p),c:'#f59e0b'},{n:'Thực tế',v:wk.map(x=>x.a),c:'#1d4ed8'}],11,'',wk.map(x=>x.pc))}</div>
@@ -824,15 +824,17 @@ const TITLEK={tuan:'Báo cáo tuần',per:'Báo cáo tháng, quý, 6 tháng, 9 t
 const PERIOD_OPTS=['thang','quy','s6','s9','nam'].map(k=>[k,TN[k]]);
 async function vRep(kind,inInfo){
  RK=kind;const s=RS[kind];const host=inInfo?$('main'):$('main');
- let ctl='';
+ let ctl='';const m=buildFor(kind);
+ const rs=`RS.${kind}.cf='';RS.${kind}.ct='';`;
+ const rng=`<div class="n"><label class="f">Số liệu từ ngày</label><input type="date" value="${m.from}" onchange="RS.${kind}.cf=this.value;RS.${kind}.ct=RS.${kind}.ct||'${m.to}';vRep('${kind}',${!!inInfo})"></div><div class="n"><label class="f">Đến ngày</label><input type="date" value="${m.to}" onchange="RS.${kind}.ct=this.value;RS.${kind}.cf=RS.${kind}.cf||'${m.from}';vRep('${kind}',${!!inInfo})"></div>`;
  const mode=`<div><label class="f">Cách dự ước kế hoạch kỳ tới và ước năm</label><select onchange="RS.${kind}.mode=this.value;vRep('${kind}',${!!inInfo})"><option value="auto" ${s.mode==='auto'?'selected':''}>Ưu tiên kế hoạch đã nhập, thiếu thì ước theo bình quân</option><option value="plan" ${s.mode==='plan'?'selected':''}>Chỉ lấy kế hoạch đã nhập</option><option value="avg" ${s.mode==='avg'?'selected':''}>Ước theo bình quân/ngày của kỳ</option></select></div>`;
- const yk=(lab)=>`<div class="n" style="min-width:90px"><label class="f">Năm báo cáo</label><input type="number" value="${s.y}" onchange="RS.${kind}.y=+this.value;vRep('${kind}',${!!inInfo})"></div>${lab?`<div class="n" style="min-width:90px"><label class="f">${lab}</label><input type="number" min="1" max="12" value="${s.k}" onchange="RS.${kind}.k=+this.value;vRep('${kind}',${!!inInfo})"></div>`:''}`;
- if(kind==='tuan')ctl=`<div><label class="f">Tuần báo cáo – từ ngày (7 ngày liền, sửa được)</label><input type="date" value="${s.from}" onchange="RS.tuan.from=this.value;RS.tuan.n=isoWeek(addDays(this.value,6));vRep('tuan')"></div><div class="n" style="min-width:90px"><label class="f">Tuần số</label><input type="number" value="${s.n}" onchange="RS.tuan.n=+this.value;vRep('tuan')"></div>${mode}<div class="n"><label class="f">Tiêu đề ghi theo</label><select onchange="RS.tuan.wkTitlePlan=this.value==='1';vRep('tuan')"><option value="0" ${!s.wkTitlePlan?'selected':''}>Tuần có kết quả</option><option value="1" ${s.wkTitlePlan?'selected':''}>Tuần kế hoạch (như mẫu tuần 47)</option></select></div>`;
- else if(kind==='per')ctl=`<div class="n"><label class="f">Loại báo cáo</label><select onchange="RS.per.type=this.value;vRep('per')">${PERIOD_OPTS.map(([k,n])=>`<option value="${k}" ${s.type===k?'selected':''}>${n}</option>`).join('')}</select></div>${yk(s.type==='thang'?'Tháng':s.type==='quy'?'Quý':'')}${s.type==='nam'?`<div class="n"><label class="f">Báo cáo năm</label><select onchange="RS.per.du=this.value==='1';vRep('per')"><option value="1" ${s.du?'selected':''}>Dự ước (nộp 06/11): thực tế đến 05/11 + dự ước 06/11 – 07/12</option><option value="0" ${!s.du?'selected':''}>Số thực tế cả năm (nộp 08/12)</option></select></div>`:''}${mode}`;
+ const yk=(lab)=>`<div class="n" style="min-width:90px"><label class="f">Năm báo cáo</label><input type="number" value="${s.y}" onchange="${rs}RS.${kind}.y=+this.value;vRep('${kind}',${!!inInfo})"></div>${lab?`<div class="n" style="min-width:90px"><label class="f">${lab}</label><input type="number" min="1" max="12" value="${s.k}" onchange="${rs}RS.${kind}.k=+this.value;vRep('${kind}',${!!inInfo})"></div>`:''}`;
+ if(kind==='tuan')ctl=`<div><label class="f">Tuần báo cáo – từ ngày</label><input type="date" value="${s.from}" onchange="RS.tuan.from=this.value;RS.tuan.to='';RS.tuan.n=isoWeek(addDays(this.value,6));vRep('tuan')"></div><div class="n"><label class="f">Đến ngày</label><input type="date" value="${s.to&&s.to>=s.from?s.to:addDays(s.from,6)}" min="${s.from}" onchange="RS.tuan.to=this.value;vRep('tuan')"></div><div class="n" style="min-width:90px"><label class="f">Tuần số</label><input type="number" value="${s.n}" onchange="RS.tuan.n=+this.value;vRep('tuan')"></div>${mode}<div class="n"><label class="f">Tiêu đề ghi theo</label><select onchange="RS.tuan.wkTitlePlan=this.value==='1';vRep('tuan')"><option value="0" ${!s.wkTitlePlan?'selected':''}>Tuần có kết quả</option><option value="1" ${s.wkTitlePlan?'selected':''}>Tuần kế hoạch (như mẫu tuần 47)</option></select></div>`;
+ else if(kind==='per')ctl=`<div class="n"><label class="f">Loại báo cáo</label><select onchange="${rs}RS.per.type=this.value;vRep('per')">${PERIOD_OPTS.map(([k,n])=>`<option value="${k}" ${s.type===k?'selected':''}>${n}</option>`).join('')}</select></div>${yk(s.type==='thang'?'Tháng':s.type==='quy'?'Quý':'')}${rng}${s.type==='nam'?`<div class="n"><label class="f">Báo cáo năm</label><select onchange="RS.per.du=this.value==='1';vRep('per')"><option value="1" ${s.du?'selected':''}>Dự ước (nộp 06/11): thực tế đến 05/11 + dự ước 06/11 – 07/12</option><option value="0" ${!s.du?'selected':''}>Số thực tế cả năm (nộp 08/12)</option></select></div>`:''}${mode}`;
  else if(kind==='dx')ctl=`<div class="n"><label class="f">Từ ngày</label><input type="date" value="${s.from}" onchange="RS.dx.from=this.value;vRep('dx')"></div><div class="n"><label class="f">Đến ngày</label><input type="date" value="${s.to}" onchange="RS.dx.to=this.value;vRep('dx')"></div><div><label class="f">Nội dung báo cáo đột xuất (ghi vào tiêu đề)</label><input value="${esc(s.dxTitle)}" placeholder="VD: nhanh tình hình hoạt động sàn giao dịch việc làm" onchange="RS.dx.dxTitle=this.value;vRep('dx')"></div>${mode}`;
- else if(kind==='cuc')ctl=`<div class="n"><label class="f">Kỳ báo cáo</label><select onchange="RS.cuc.type=this.value;vRep('cuc')">${[...PERIOD_OPTS,['dx','Khoảng ngày tùy chọn']].map(([k,n])=>`<option value="${k}" ${s.type===k?'selected':''}>${n}</option>`).join('')}</select></div>${s.type==='dx'?`<div class="n"><label class="f">Từ ngày</label><input type="date" value="${s.from}" onchange="RS.cuc.from=this.value;vRep('cuc')"></div><div class="n"><label class="f">Đến ngày</label><input type="date" value="${s.to}" onchange="RS.cuc.to=this.value;vRep('cuc')"></div>`:yk(s.type==='thang'?'Tháng':s.type==='quy'?'Quý':'')}`;
- else ctl=`<div class="n"><label class="f">Kỳ tổng hợp</label><select onchange="RS.ttl.type=this.value;vRep('ttl',true)">${[['thang','Tháng'],['quy','Quý'],['nam','Năm']].map(([k,n])=>`<option value="${k}" ${s.type===k?'selected':''}>${n}</option>`).join('')}</select></div>${yk(s.type==='thang'?'Tháng':s.type==='quy'?'Quý':'')}`;
- const m=buildFor(kind);RM=m;const id=`${kind}_${m.from}_${m.to}_${m.type}${m.ver?'_v'+m.ver:''}`;RK=kind;
+ else if(kind==='cuc')ctl=`<div class="n"><label class="f">Kỳ báo cáo</label><select onchange="${rs}RS.cuc.type=this.value;vRep('cuc')">${[...PERIOD_OPTS,['dx','Khoảng ngày tùy chọn']].map(([k,n])=>`<option value="${k}" ${s.type===k?'selected':''}>${n}</option>`).join('')}</select></div>${s.type==='dx'?`<div class="n"><label class="f">Từ ngày</label><input type="date" value="${s.from}" onchange="RS.cuc.from=this.value;vRep('cuc')"></div><div class="n"><label class="f">Đến ngày</label><input type="date" value="${s.to}" onchange="RS.cuc.to=this.value;vRep('cuc')"></div>`:yk(s.type==='thang'?'Tháng':s.type==='quy'?'Quý':'')+rng}`;
+ else ctl=`<div class="n"><label class="f">Kỳ tổng hợp</label><select onchange="${rs}RS.ttl.type=this.value;vRep('ttl',true)">${[['thang','Tháng'],['quy','Quý'],['nam','Năm']].map(([k,n])=>`<option value="${k}" ${s.type===k?'selected':''}>${n}</option>`).join('')}</select></div>${yk(s.type==='thang'?'Tháng':s.type==='quy'?'Quý':'')}${rng}`;
+ RM=m;const id=`${kind}_${m.from}_${m.to}_${m.type}${m.ver?'_v'+m.ver:''}`;RK=kind;
  let d=null;try{d=(await api('get',{c:'reports',id})).d}catch(e){}
  RD={id,texts:Object.assign({},m.auto,d&&d.texts||{}),ov:d&&d.ov||{},meta:Object.assign({so:'',ngay:`${HD(m).diadiem}, ngày ${+TODAY.slice(8)} tháng ${+TODAY.slice(5,7)} năm ${TODAY.slice(0,4)}`},d&&d.meta||{})};
  if(kind==='tuan'&&!d)RD.texts.kn='';
