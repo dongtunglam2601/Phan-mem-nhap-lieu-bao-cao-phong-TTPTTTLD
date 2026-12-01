@@ -1,0 +1,11 @@
+[build]
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Trang chính của phần mềm là tệp Index.html
+[[redirects]]
+  from = "/"
+  to = "/Index.html"
+  status = 200
