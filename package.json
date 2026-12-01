@@ -1,0 +1,9 @@
+{
+  "name": "phan-mem-nhap-lieu-ttptttld",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@netlify/server": "^0.1.6"
+  }
+}
