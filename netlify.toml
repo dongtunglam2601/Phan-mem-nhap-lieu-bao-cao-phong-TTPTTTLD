@@ -9,3 +9,9 @@
   from = "/"
   to = "/Index.html"
   status = 200
+
+# Biểu tượng tab: lưu đệm trình duyệt 7 ngày
+[[headers]]
+  for = "/favicon.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
